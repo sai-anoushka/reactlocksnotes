@@ -1,0 +1,122 @@
+React is a library (also a framework) which is used to build user interfaces. Developed by Facebook.
+Also used to build dynamic and interactive websites and user interfaces with components.
+Components are pieces of codes which are used to build elements on a page
+Components are sort of custom HTML elements. Components can be broken down into smaller components, this is called composition. 
+This is an important feature because it allows us to break down complex user interfaces  into smaller and more manageable pieces.  
+Easier to maintain and scale our code. 
+Components can either be classes or functions. But classes are the older way. Well use functional based components 
+Components can take in props - arguments/attributes  
+Components can hold their own state (hold their own data)
+ State represents data that the component holds internally. It allows components to store and manage their data which can be change over time.
+State is usually used for data that is expected to change like user input,  fetch data from apis or ui related data when a model is open or closed.
+ We use hooks to define state in a functional component.
+ useState Hook is a built in react hook -   this will return an array w 2 elements. The current state value,  and the function to update that state.
+ Global state - related to the entire app not a single component like data fetched from db
+Hooks - these are functions that enable functional components to use state   and other react features without writing a class
+ React components used to be classes and they used to have life cycle methods which where methods that ran at a specific time for functional rendering process
+Functional components do not have life cycle methods, so hooks allow us to do same stuff  that class components like setState,  perform effects like data fetching on  load etc. useState, useEffect, useRef, useReducer
+ Two main hooks - useState and useEffect 
+The output of a components is a jsx - javascript syntax  
+Single Page app - SPA - single html file and javascript that loads the entire ui. Really good for simple dynamic interfaces but it can have issues when it comes to initial page load times and SEO’s since the content comes from javascript. So the solution for this is to create a server side rendered app which we can do w next js or something
+  Server side rendered app (SSR) - little more difficult to deploy cus we need a server. Spa we can deploy to any type of host
+  We must use vercel or something like that for ssr
+Static site generation -  this generates a bunch of html files at build time.  
+Vite - tool to set up react apps. 
+StrictMode is a wrapper component that will check for potential problems in our app. Like  deprecated and unsafe life cycle methods, legacy context apis, 
+Rafce- arrow fn with export at bottom, rafc- arrow function but export at top, rfc normal function
+We can only return a single element in app.jsx.  we can have a lot of stuff in that element but it should only be 1.
+useNavigate hook
+
+
+
+Locks are a key idea in computer programming, especially when dealing with multiple threads in software like Spring Boot applications. Think of threads as workers in a kitchen who all need to use the same tools or ingredients at the same time. Without rules, they might mess up each other's work, like one worker grabbing a spoon while another is using it, causing confusion or errors. Locks act like a system of keys or permissions that make sure only one worker can use a shared tool at a time. This prevents problems and keeps everything running smoothly. In simple terms, a lock is a tool that controls access to a shared resource so that only one thread can use it at once, avoiding conflicts. I will explain everything about locks step by step, starting from the basics, why we need them, how they work, different types, and examples in Spring Boot. I will use easy words and full sentences to make it clear.
+First, let's talk about why locks are important. In a program, multiple threads might try to read or change the same piece of data, like a bank account balance. If two threads try to update the balance at the same time without coordination, one might overwrite the other's changes, leading to wrong results. This is called a race condition, which is like two people trying to write on the same piece of paper without taking turns. Locks solve this by allowing only one thread to access the shared data while others wait. When a thread gets the lock, it does its work, and then releases the lock so the next thread can go. This makes the program safe and reliable, especially in busy apps like web servers where many users send requests at once.
+Now, how do locks work in general? A lock is like a door with a key. A thread must "acquire" the lock (pick up the key) before entering the protected area of code. If the lock is already taken by another thread, the waiting thread stands in line until the lock is free. Once the thread finishes its task, it "releases" the lock (puts the key back), letting the next thread in. This process is called synchronization. In Java, which Spring Boot uses, locks help follow the rules of the Java Memory Model, which ensures that changes made by one thread are visible to others in a predictable way. Without locks, threads might see old or inconsistent data because of how computers cache information.
+There are different types of locks in Java and Spring Boot. The simplest one is the built-in lock using the "synchronized" keyword. Every object in Java has an invisible lock called a monitor. When you mark a method or a block of code as synchronized, only one thread can run that code at a time using the object's lock. For example, imagine a shared counter that keeps track of how many users are online. Without synchronization, two threads might read the current count as 5, both add 1, and both set it back to 6, even though it should be 7. With synchronized, one thread locks the counter, reads 5, adds 1 to make 6, writes it back, and unlocks. The second thread waits, then locks, reads 6, adds 1 to make 7, and unlocks. This keeps the count accurate.
+Let me give a code example in Spring Boot for synchronized. Suppose you have a service class in Spring Boot that manages a shared list of names. You can make the add method synchronized like this:
+In your Spring Boot service file, you write:
+@Service
+public class NameService {
+private List<String> names = new ArrayList<>();
+public synchronized void addName(String name) {
+names.add(name);
+}
+}
+Here, the synchronized keyword on the method means the lock is on the NameService object itself. If two threads call addName at the same time, one waits until the other finishes. This is easy and built-in, but it can be slow if the locked code takes a long time, because other threads are blocked.
+Another type of lock is the ReentrantLock from Java's concurrency package. This is more flexible than synchronized. "Reentrant" means a thread can acquire the same lock multiple times without getting stuck, like entering nested rooms with the same key. You create a ReentrantLock object, then use lock() to acquire it and unlock() to release it, usually in a try-finally block to make sure it's always released, even if there's an error. This lock lets you do things like try to get the lock without waiting forever, or set a timeout. For example, if a thread can't get the lock quickly, it can give up and do something else.
+Here's an example in Spring Boot with ReentrantLock. Let's say you have a bank account service where threads deposit money:
+import java.util.concurrent.locks.ReentrantLock;
+@Service
+public class BankService {
+private double balance = 0;
+private final ReentrantLock lock = new ReentrantLock();
+public void deposit(double amount) {
+lock.lock();
+try {
+balance += amount;
+} finally {
+lock.unlock();
+}
+}
+}
+In this code, the lock protects the balance. Multiple threads can call deposit, but only one changes the balance at a time. If you want fairness, where threads wait in order, you can create the lock like new ReentrantLock(true), which makes it a fair lock. Fair locks prevent one thread from hogging the lock, but they might be slower.
+There are also read-write locks, like ReentrantReadWriteLock. These are useful when many threads just read data but few write it. Think of a library book: many people can read it at once, but only one can write notes in it. A read lock allows multiple threads to read simultaneously, but a write lock blocks everyone until the write is done. This improves speed because reads don't block each other.
+For example, in Spring Boot, if you have a shared map of user info:
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+@Service
+public class UserService {
+private Map<String, String> userData = new HashMap<>();
+private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+public String getUser(String key) {
+lock.readLock().lock();
+try {
+return userData.get(key);
+} finally {
+lock.readLock().unlock();
+}
+}
+public void updateUser(String key, String value) {
+lock.writeLock().lock();
+try {
+userData.put(key, value);
+} finally {
+lock.writeLock().unlock();
+}
+}
+}
+Here, multiple threads can call getUser at the same time, but updateUser blocks all reads and writes until it's done. This is better for apps with lots of reads, like a cache in a web service.
+Another advanced lock is the StampedLock, added in Java 8. It's like an optimistic lock, where you assume no one else is changing the data, so you read without fully locking. If something changes during your read, you detect it and try again. This is faster for read-heavy scenarios but more complex. You get a "stamp" when you start reading, and check if it's still valid at the end.
+For instance, in Spring Boot for a quick read of a value:
+import java.util.concurrent.locks.StampedLock;
+@Service
+public class DataService {
+private long value = 0;
+private final StampedLock lock = new StampedLock();
+public long getValue() {
+long stamp = lock.tryOptimisticRead();
+long currentValue = value;
+if (lock.validate(stamp)) {
+return currentValue;
+} else {
+// Retry with full read lock
+stamp = lock.readLock();
+try {
+return value;
+} finally {
+lock.unlockRead(stamp);
+}
+}
+}
+public void setValue(long newValue) {
+long stamp = lock.writeLock();
+try {
+value = newValue;
+} finally {
+lock.unlockWrite(stamp);
+}
+}
+}
+This optimistic approach reduces waiting, but you need to handle retries if conflicts happen.
+Locks can cause problems if not used right. One big issue is deadlock, where two threads each hold a lock the other needs, so both wait forever, like two people each holding one end of a rope and refusing to let go. To avoid this, always acquire locks in the same order across your code. For example, if you have two locks A and B, always lock A first, then B, never the other way around. Another problem is livelock, where threads keep giving way to each other but never progress. Starvation happens when one thread never gets the lock because others keep taking it. Fair locks help with starvation.
+In Spring Boot, locks integrate with other features. For example, in databases, Spring uses transactions which often involve locks behind the scenes to prevent concurrent updates. But for in-memory data, you manage locks yourself in services. Also, since Spring beans like singletons are shared, you must use locks to protect their state. Avoid holding locks too long, as it slows down your app. Instead, lock only the smallest necessary code section.
+Finally, testing locks is tricky because concurrency issues don't always show up. Use tools like JUnit with multiple threads to simulate loads, or profilers to spot deadlocks. In real apps, monitor with Spring Boot Actuator to see if threads are waiting too much. Locks make your Spring Boot app handle many users safely, but use them wisely to keep things fast. If you practice with these examples in a simple Spring Boot project, you will see how they work in action.
